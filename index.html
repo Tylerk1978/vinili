@@ -486,6 +486,7 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
     <div class="stars" id="fStars"></div>
     <label>Genere</label>
     <div class="gsel" id="fGenres"></div>
+    <button type="button" class="btn ghost small" id="fGenrePick" style="margin-top:8px">Scegli i generi</button>
     <div hidden>
       <select class="field" id="fGenreSel" style="flex:1"></select>
       <button type="button" class="btn ghost small" id="fGenreMgr">Modifica</button>
@@ -565,7 +566,7 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 
 <script>
 (() => {
-const APP_VERSION = "2.05";
+const APP_VERSION = "2.06";
 const PALETTE = ["#1f1d1b","#7a2e2a","#23395b","#2f4a3a","#c49a3a","#e6d9bd","#2c5d63","#5a3550","#a2512b","#6b7b8c","#6b6a3a","#8c2f4b","#3d3a6b","#b8b2a3","#45604d","#9b6b43"];
 const KEY = "vinili.discs.v1", META_KEY = "vinili.meta.v1";
 const state = { artist: null, artistReturn: null, statsSub: null, statsOpen: null, mode: "spine", discs: [], view: "home", q: "", genre: "", year: "", fartist: "", lq: "", newId: null, editing: null, formList: null, fgenres: [], color: "", pending: null, rating: 0 };
@@ -2030,7 +2031,7 @@ async function moveTo(id, to){
 
 /* ---------- Modulo ---------- */
 function drawGenres(){
-  $("fGenres").innerHTML = state.fgenres.length ? state.fgenres.map(g => `<span>${esc(g)}<button type="button" data-g="${esc(g)}" aria-label="Togli ${esc(g)}">×</button></span>`).join("") : `<small style="color:var(--muted)">Nessun genere · si assegnano da Impostazioni → Generi</small>`;
+  $("fGenres").innerHTML = state.fgenres.length ? state.fgenres.map(g => `<span>${esc(g)}<button type="button" data-g="${esc(g)}" aria-label="Togli ${esc(g)}">×</button></span>`).join("") : `<small style="color:var(--muted)">Nessun genere</small>`;
   const rest = allGenres().filter(g => !state.fgenres.includes(g));
   $("fGenreSel").innerHTML = `<option value="">${allGenres().length ? (rest.length ? "Scegli un genere…" : "Hai già scelto tutti i generi") : "Nessun genere: tocca Modifica"}</option>` + rest.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
 }
@@ -2059,6 +2060,32 @@ function drawNoGenreBtn(){
 function openGenreMgr(fromSettings){ genFromSettings = fromSettings === true; genEdit = null; $("gNew").value = ""; $("gErr").textContent = ""; drawGenreMgr(); drawNoGenreBtn(); $("genOv").hidden = false; }
 function closeGenreMgr(){ $("genOv").hidden = true; genEdit = null; if (genFromSettings){ genFromSettings = false; openMenu("", null); } else drawGenres(); }
 $("fGenreMgr").onclick = () => openGenreMgr(false);
+// Scegli i generi del disco dalla scheda Modifica
+$("fGenrePick").onclick = () => {
+  let sel = [...state.fgenres];
+  const draw = () => {
+    const all = [...new Set([...allGenres(), ...sel])].sort((a, b) => a.localeCompare(b, "it"));
+    $("fgPick").innerHTML = all.length ? all.map(g => `<button type="button" data-g="${esc(g)}" class="${sel.includes(g) ? "on" : ""}">${esc(g)}</button>`).join("") : `<span class="hint">Non hai ancora generi: scrivine uno qui sotto.</span>`;
+  };
+  $("menu").innerHTML = `<h3>Generi</h3>
+    <p>Tocca i generi da assegnare a questo disco (anche più di uno). Toccali di nuovo per toglierli.</p>
+    <div class="gpick" id="fgPick"></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><input class="field" id="fgNew" placeholder="Nuovo genere, es. grunge" maxlength="30" autocomplete="off" style="flex:1"><button type="button" class="btn small" id="fgAdd">Aggiungi</button></div>
+    <div class="actions"><button class="btn ghost" id="fgNo">Annulla</button><button class="btn" id="fgOk">Fatto</button></div>`;
+  $("menuOv").hidden = false; $("menu").scrollTop = 0; draw();
+  $("fgPick").onclick = e => { const b = e.target.closest("button[data-g]"); if (!b) return; const g = b.dataset.g; sel = sel.includes(g) ? sel.filter(x => x !== g) : [...sel, g]; draw(); };
+  const add = () => {
+    const g = cleanGenre($("fgNew").value); if (!g) return;
+    const ex = allGenres().find(x => x.toLowerCase() === g.toLowerCase()) || g;
+    if (!allGenres().includes(ex)) setExtra([...extraGenres(), ex]);
+    if (!sel.includes(ex)) sel.push(ex);
+    $("fgNew").value = ""; draw();
+  };
+  $("fgAdd").onclick = add;
+  $("fgNew").onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); add(); } };
+  $("fgNo").onclick = () => { $("menuOv").hidden = true; };
+  $("fgOk").onclick = () => { state.fgenres = sel; drawGenres(); $("menuOv").hidden = true; };
+};
 $("gNoGenre").onclick = () => { $("genOv").hidden = true; genEdit = null; openNoGenre(); };
 // Album senza genere: elenco e assegnazione rapida dei generi
 function openNoGenre(msg){
