@@ -566,7 +566,7 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 
 <script>
 (() => {
-const APP_VERSION = "2.06";
+const APP_VERSION = "2.07";
 const PALETTE = ["#1f1d1b","#7a2e2a","#23395b","#2f4a3a","#c49a3a","#e6d9bd","#2c5d63","#5a3550","#a2512b","#6b7b8c","#6b6a3a","#8c2f4b","#3d3a6b","#b8b2a3","#45604d","#9b6b43"];
 const KEY = "vinili.discs.v1", META_KEY = "vinili.meta.v1";
 const state = { artist: null, artistReturn: null, statsSub: null, statsOpen: null, mode: "spine", discs: [], view: "home", q: "", genre: "", year: "", fartist: "", lq: "", newId: null, editing: null, formList: null, fgenres: [], color: "", pending: null, rating: 0 };
@@ -941,6 +941,7 @@ function goBackFromArtist(){
   const r = state.artistReturn; state.artistReturn = null;
   if (r.view === "artista") state.artist = r.artist;
   showView(r.view);
+  if (r.info){ window.scrollTo(0, r.scroll || 0); return openArtistsInfo(r.q || ""); }
   window.scrollTo(0, r.scroll || 0);
   if (r.id) openDetail(r.id);
 }
@@ -961,6 +962,7 @@ function renderArtist(){
     ${r ? `<button class="backlink" id="aBack">‹ Torna a «${esc(r.title || "")}»</button>` : `<button class="backlink" id="aBack">‹ Indietro</button>`}
     <h2 style="margin-top:8px;font-size:34px">${esc(name)}</h2>
     <div class="aphoto-wrap"><div class="aphoto" id="aPhoto">Nessuna foto</div></div>
+    ${r && r.info ? `<button type="button" class="btn ghost" id="aEdit" style="width:100%;margin-top:12px">Modifica</button>` : ""}
     <h2>Info</h2>
     <textarea class="field infoarea" id="aInfo" placeholder="Biografia, formazione, curiosità…">${esc(info)}</textarea>
     <div class="saved" id="aSaved"></div>
@@ -1203,19 +1205,23 @@ function openArtistsInfo(q){
   $("aiUp").onclick = () => openMenu("", null);
   $("aiClose").onclick = () => { $("menuOv").hidden = true; menuFolder = null; };
   $("aiQ").oninput = () => { const v = $("aiQ").value, pos = $("aiQ").selectionStart; openArtistsInfo(v); $("aiQ").focus(); try { $("aiQ").setSelectionRange(pos, pos); } catch(e){} };
-  $("aiList").onclick = e => { const b = e.target.closest("button[data-a]"); if (b) openArtistActions(b.dataset.a, q); };
+  $("aiList").onclick = e => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const ret = { view: state.view, scroll: window.scrollY, info: true, q, title: "Info artisti" };
+    $("menuOv").hidden = true; menuFolder = null;
+    openArtist(b.dataset.a, ret); window.scrollTo(0, 0);
+  };
 }
-function openArtistActions(name, q){
+function openArtistActions(name){
   $("menu").innerHTML = `
-    <button class="backlink" id="aaUp" style="font-size:15px">‹ Info artisti</button>
-    <h3 style="margin-top:6px">${esc(name)}</h3>
+    <h3>Modifica</h3>
+    <p>${esc(name)}</p>
     <button class="item" id="aeUpload">Carica una foto<small>Dalla libreria foto del telefono</small></button>
     <button class="item" id="aeOnline">Scegli una foto online<small>Da Deezer, TheAudioDB, Discogs e Wikipedia · serve internet</small></button>
     <button class="item" id="aeBio">Carica biografia<small>Da Wikipedia · sostituisce il testo di Info (ti chiedo conferma)</small></button>
     <div class="actions"><button type="button" class="btn ghost" id="aeClose">Chiudi</button></div>`;
   $("menuOv").hidden = false; $("menu").scrollTop = 0;
-  const go = () => { $("menuOv").hidden = true; menuFolder = null; openArtist(name); window.scrollTo(0, 0); };
-  $("aaUp").onclick = () => openArtistsInfo(q);
+  const go = () => { $("menuOv").hidden = true; menuFolder = null; if (!(state.view === "artista" && state.artist === name)){ openArtist(name); window.scrollTo(0, 0); } };
   $("aeClose").onclick = () => { $("menuOv").hidden = true; menuFolder = null; };
   $("aeUpload").onclick = () => { go(); $("artistPhotoFile").value = ""; $("artistPhotoFile").click(); };
   $("aeOnline").onclick = () => { go(); openPhotoPicker(name); };
@@ -1232,6 +1238,7 @@ async function deleteArtistPhoto(){
   }
 $("viewArtist").addEventListener("click", async e => {
   if (e.target.closest("#aBack")){ if (state.artistReturn) return goBackFromArtist(); return showView("collezione"); }
+  if (e.target.closest("#aEdit")) return openArtistActions(state.artist);
   const row = e.target.closest(".drow"); if (row) return openDetail(row.dataset.id);
 
 });
