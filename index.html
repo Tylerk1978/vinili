@@ -165,6 +165,8 @@ html.homeview #homeBanner:not(:empty) ~ .credits{display:none}
 .vbox .vbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .vbox .vbtns.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vbox .vbtns.grid2 > .btn{width:100%;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;min-height:40px}
+.vbtns.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vbtns.grid2 > .btn{width:100%;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;min-height:44px;padding:8px 10px;white-space:normal;line-height:1.2}
 .vbox select.field{padding:7px 32px 7px 10px;font-size:13px;width:auto;margin-top:8px}
 .dgres{display:flex;gap:12px;align-items:center;width:100%;text-align:left;appearance:none;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:8px;color:var(--ink);cursor:pointer;font:13px Inter,sans-serif}
 .dgres:hover{border-color:var(--accent)}
@@ -569,7 +571,7 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 
 <script>
 (() => {
-const APP_VERSION = "2.09";
+const APP_VERSION = "2.10";
 const PALETTE = ["#1f1d1b","#7a2e2a","#23395b","#2f4a3a","#c49a3a","#e6d9bd","#2c5d63","#5a3550","#a2512b","#6b7b8c","#6b6a3a","#8c2f4b","#3d3a6b","#b8b2a3","#45604d","#9b6b43"];
 const KEY = "vinili.discs.v1", META_KEY = "vinili.meta.v1";
 const state = { artist: null, artistReturn: null, statsSub: null, statsOpen: null, mode: "spine", discs: [], view: "home", q: "", genre: "", year: "", fartist: "", lq: "", newId: null, editing: null, formList: null, fgenres: [], color: "", pending: null, rating: 0 };
