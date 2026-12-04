@@ -74,7 +74,12 @@ html.homeview .credits{padding-top:12px;line-height:1.45}
 @media (max-height:900px){ html.homeview .home{gap:10px;padding-top:10px} html.homeview .card{padding:12px 14px} html.homeview .card-art{height:72px} html.homeview .card-art .disc{width:60px;height:60px} }
 /* Pagina iniziale "centrata": le voci restano compatte e stanno al centro, con lo stesso spazio sopra e sotto */
 html.homeview #sub{display:none}
-html.homeview #homeLink{visibility:hidden} /* nella pagina iniziale niente titolo: resta solo l'ingranaggio */
+/* pagina iniziale: titolo centrato con filetti dorati */
+html.homeview header .htitle{width:100%;justify-content:center}
+html.homeview header .htitle>div{width:auto;flex:1 1 auto;text-align:center;margin-right:-54px} /* centrato sullo schermo, non sullo spazio a sinistra dell'ingranaggio */
+html.homeview #homeLink{font-size:44px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:default}
+html.homeview #homeLink::before,html.homeview #homeLink::after{content:"";flex:0 0 34px;height:1px;background:linear-gradient(90deg,transparent,#d6a756)}
+html.homeview #homeLink::after{background:linear-gradient(90deg,#d6a756,transparent)}
 html.homeview #homeBanner:empty{display:none}
 html.homeview .credits{margin-top:0}
 /* iPhone: crediti ancorati al fondo dello schermo, appena sopra la barra di Home; le voci stanno al centro dello spazio che resta */
@@ -571,7 +576,7 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 
 <script>
 (() => {
-const APP_VERSION = "2.10";
+const APP_VERSION = "2.11";
 const PALETTE = ["#1f1d1b","#7a2e2a","#23395b","#2f4a3a","#c49a3a","#e6d9bd","#2c5d63","#5a3550","#a2512b","#6b7b8c","#6b6a3a","#8c2f4b","#3d3a6b","#b8b2a3","#45604d","#9b6b43"];
 const KEY = "vinili.discs.v1", META_KEY = "vinili.meta.v1";
 const state = { artist: null, artistReturn: null, statsSub: null, statsOpen: null, mode: "spine", discs: [], view: "home", q: "", genre: "", year: "", fartist: "", lq: "", newId: null, editing: null, formList: null, fgenres: [], color: "", pending: null, rating: 0 };
