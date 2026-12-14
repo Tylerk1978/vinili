@@ -1,7 +1,7 @@
 // Service worker: rende "Vinileria" utilizzabile offline.
-const CACHE = "vinili-v65";
+const CACHE = "vinili-v66";
 const COVERS = "vinili-covers";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const SHELL = ["./", "index.html", "sync.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const COVER_HOSTS = ["mzstatic.com", "books.google.com", "books.googleusercontent.com", "covers.openlibrary.org", "archive.org", "dzcdn.net", "wikimedia.org", "discogs.com", "coverartarchive.org", "theaudiodb.com"];
 
 self.addEventListener("install", e => {
