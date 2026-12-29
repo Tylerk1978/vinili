@@ -1,7 +1,7 @@
 {
-  "name": "Vinileria",
-  "short_name": "Vinileria",
-  "description": "La mia collezione di vinili.",
+  "name": "Videoteca",
+  "short_name": "Videoteca",
+  "description": "La mia collezione di Blu-ray.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
