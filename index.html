@@ -577,7 +577,7 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 
 <script>
 (() => {
-const APP_VERSION = "2.12";
+const APP_VERSION = "2.13";
 const PALETTE = ["#1f1d1b","#7a2e2a","#23395b","#2f4a3a","#c49a3a","#e6d9bd","#2c5d63","#5a3550","#a2512b","#6b7b8c","#6b6a3a","#8c2f4b","#3d3a6b","#b8b2a3","#45604d","#9b6b43"];
 const KEY = "vinili.discs.v1", META_KEY = "vinili.meta.v1";
 const state = { artist: null, artistReturn: null, statsSub: null, statsOpen: null, mode: "spine", discs: [], view: "home", q: "", genre: "", year: "", fartist: "", lq: "", newId: null, editing: null, formList: null, fgenres: [], color: "", pending: null, rating: 0 };
@@ -686,9 +686,9 @@ function renderRel(){
   const q = state.rq ? norm(state.rq) : "";
   const fit = r => !q || norm(r.artist).includes(q) || norm(r.title).includes(q);
   const nextF = next.filter(fit), pastF = past.filter(fit);
-  if (q && !nextF.length && !pastF.length){ $("relMain").innerHTML = `<div class="sechead"><h2>Nuove uscite</h2><button class="linkbtn add" id="relAdd">+ Aggiungi</button></div><p class="nores">Nessuna uscita corrisponde alla ricerca</p>`; return; }
+  if (q && !nextF.length && !pastF.length){ $("relMain").innerHTML = `<div class="sechead" style="justify-content:flex-end"><button class="linkbtn add" id="relAdd">+ Aggiungi</button></div><p class="nores">Nessuna uscita corrisponde alla ricerca</p>`; return; }
   $("relMain").innerHTML = `
-    <div class="sechead"><h2>Nuove uscite</h2><span>${q ? `${nextF.length} di ${next.length}` : `${next.length} in arrivo`}</span><button class="linkbtn add" id="relAdd">+ Aggiungi</button></div>
+    <div class="sechead" style="justify-content:flex-end"><button class="linkbtn add" id="relAdd">+ Aggiungi</button></div>
     ${nextF.length ? `<div class="rlist">${relRows(nextF)}</div>` : `<p class="nores">${q ? "Nessuna uscita in programma corrisponde alla ricerca." : all.length ? "Nessuna uscita in programma." : "Aggiungi le uscite che aspetti: data, artista e titolo."}</p>`}
     ${pastF.length ? `<div class="sechead" style="margin-top:22px"><h2 style="font-size:22px">Già uscite</h2><span>${pastF.length}</span></div><div class="rlist">${relRows(pastF, true)}</div>` : ""}`;
 }
@@ -763,6 +763,10 @@ function showView(v, push = true){
   $("backBtn").hidden = v === "home"; $("addBtn").hidden = !["collezione","wishlist","inarrivo"].includes(v); $("scanBtn").hidden = true; // la scansione resta dentro "Aggiungi disco"
   $("addBtn").textContent = v === "uscite" ? "+ Aggiungi uscita" : "+ Aggiungi disco";
   $("menuBtn").hidden = false; // ingranaggio sempre visibile, in alto a destra
+  // titolo in alto: il nome della sezione (nella home e nella scheda artista resta "Vinileria")
+  const TITLES = { collezione: "Collezione", inarrivo: "In arrivo", wishlist: "Wishlist", uscite: "Prossime uscite", statistiche: "Statistiche" };
+  $("homeLink").textContent = TITLES[v] || "Vinileria";
+  $("sub").style.display = TITLES[v] ? "none" : "";
   if (push){ const h = v === "home" ? "" : "#" + v; if (location.hash !== h) history.pushState(null, "", h || location.pathname); }
   window.scrollTo(0, 0); render(); centerHome();
 }
@@ -911,7 +915,7 @@ function renderLists(){
   const q = state.lq;
   const sec = (k, label, empty) => {
     const all = listOf(k), list = all.filter(d => matchQ(d, q));
-    return `<div class="sechead"><h2>${label}</h2><span>${q ? `${list.length} di ${all.length}` : `${all.length} ${all.length === 1 ? "disco" : "dischi"}`}</span><button class="linkbtn add" data-add="${k}">+ Aggiungi</button></div>
+    return `<div class="sechead" style="justify-content:flex-end"><button class="linkbtn add" data-add="${k}">+ Aggiungi</button></div>
       ${!list.length ? `<div class="case"><div class="shelf"><div class="empty-row">${q ? "Nessun disco corrisponde" : empty}</div></div></div>`
         : state.mode === "cover" ? `<div class="cgrid">${list.map(coverItemHTML).join("")}</div>`
         : `<div class="case"><div class="shelf">${list.map(d => `<div class="slot">${spineHTML(d, d.id === state.newId ? "new" : "")}</div>`).join("")}</div></div>`}`;
